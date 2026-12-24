@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Chrono Remote for Denon
+GenericName=AV Receiver Remote
+Comment=Remote control for Denon AV receivers
+Exec=/usr/bin/chrono-remote-for-denon
+TryExec=/usr/bin/chrono-remote-for-denon
+Icon=chrono-remote-for-denon
+Terminal=false
+StartupWMClass=chrono-remote-for-denon
+Categories=AudioVideo;Audio;Qt;
+Keywords=Denon;HEOS;receiver;amplifier;remote;volume;
