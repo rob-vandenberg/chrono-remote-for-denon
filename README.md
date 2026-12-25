@@ -59,21 +59,19 @@ Download the package for your system from the
 Open the package with your software installer, or install it from a terminal, for example:
 
 ```bash
-sudo apt install ./chrono-remote-for-denon-3.0.58-amd64.deb
+sudo apt install ./chrono-remote-for-denon-3.0.60-amd64.deb
 ```
 
 ```bash
-sudo dnf install ./chrono-remote-for-denon-3.0.58-x86_64.rpm
+sudo dnf install ./chrono-remote-for-denon-3.0.60-x86_64.rpm
 ```
 
 On Windows, run the setup; it installs for all users or for you alone, with a Start menu entry and an uninstaller.
 
 The packages bring their own Qt, so nothing else needs to be installed.
 
-Do you have Denon Remote, the earlier program? Chrono Remote for Denon installs beside it and takes over the receiver's
-address, the theme, the size and the window's place at its first start. Use one of the two at a time,
-because a receiver may accept only one remote connection: quit Denon Remote first (Quit in its tray menu), and switch off
-its Start at login. You can remove it when you like.
+Do you have Denon Remote, the earlier program? Chrono Remote for Denon takes its place: installing it uninstalls Denon
+Remote. The receiver's address, the theme, the size, the window's place and Start at login are taken over.
 
 ## Updates
 

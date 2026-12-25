@@ -4,9 +4,10 @@
 ; Copyright (C) 2026 Rob Vandenberg <RobVandenberg64@gmail.com>
 ;
 ; --- Version ------------------------------------------------------------
-; chrono-remote-for-denon.iss 3.0.58
+; chrono-remote-for-denon.iss 3.0.60
 ;
 ; --- Version history ----------------------------------------------------
+; v3.0.60: Closes and uninstalls Denon Remote, whose place it takes
 ; v3.0.58: Initial release
 ;
 ; What the Windows setup holds. Everything it needs is handed to it by build.bat, so no path of any machine is
@@ -148,6 +149,78 @@ begin
     RegDeleteValue(HKEY_CURRENT_USER, 'Software\Microsoft\Windows\CurrentVersion\Run', 'Chrono Remote for Denon');
 end;
 
+// --- Denon Remote, the earlier program, whose place this one takes ---
+
+const
+  EarlierKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{004E18D7-0BA3-4108-8FEE-FFCA05667666}_is1';
+  RunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
+
+// The uninstaller of Denon Remote, installed for all users (HKLM) or for this one (HKCU); empty when it is not there.
+function EarlierUninstaller(const Root: Integer): String;
+begin
+  if RegQueryStringValue(Root, EarlierKey, 'UninstallString', Result) then
+    Result := RemoveQuotes(Result)
+  else
+    Result := '';
+end;
+
+procedure RegisterTheProgramOf(const Root: Integer);
+var
+  Uninstaller: String;
+begin
+  Uninstaller := EarlierUninstaller(Root);
+  if Uninstaller <> '' then
+    RegisterExtraCloseApplicationsResource(False, ExtractFilePath(Uninstaller) + 'denon-remote.exe');
+end;
+
+// A running Denon Remote is closed in the same way as a running copy of this program.
+procedure RegisterExtraCloseApplicationsResources;
+begin
+  RegisterTheProgramOf(HKLM64);
+  RegisterTheProgramOf(HKCU);
+end;
+
+procedure UninstallTheEarlierOf(const Root: Integer);
+var
+  Uninstaller: String;
+  Ran: Boolean;
+  ExitCode: Integer;
+begin
+  Uninstaller := EarlierUninstaller(Root);
+  if (Uninstaller = '') or not FileExists(Uninstaller) then
+    exit;
+  WizardForm.StatusLabel.Caption := 'Uninstalling Denon Remote...';
+  // One that is still open would keep its files.
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM denon-remote.exe', '', SW_HIDE, ewWaitUntilTerminated, ExitCode);
+  // Installed for all users, its uninstaller needs an administrator.
+  if IsAdmin or (Root = HKCU) then
+    Ran := Exec(Uninstaller, '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART', '', SW_HIDE, ewWaitUntilTerminated, ExitCode)
+  else
+    Ran := ShellExec('runas', Uninstaller, '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART', '', SW_HIDE,
+                     ewWaitUntilTerminated, ExitCode);
+  Log(Format('The uninstaller of Denon Remote ran: %d, with %d.', [Ord(Ran), ExitCode]));
+  // What counts is whether it is gone; the administrator question may have been refused.
+  if (EarlierUninstaller(Root) <> '') and not WizardSilent then
+    MsgBox('Denon Remote could not be uninstalled. Please uninstall it yourself in the Settings of Windows, under Apps:'
+           + #13#10 + 'Chrono Remote for Denon takes its place, and a receiver may accept only one of the two at a time.',
+           mbError, MB_OK);
+end;
+
+// "Start at login" goes over to this program; the uninstaller of Denon Remote takes its own value away.
+procedure TakeThePlaceOfTheEarlierProgram;
+var
+  StartsAtLogin: Boolean;
+begin
+  if (EarlierUninstaller(HKLM64) = '') and (EarlierUninstaller(HKCU) = '') then
+    exit;
+  StartsAtLogin := RegValueExists(HKCU, RunKey, 'Denon Remote');
+  UninstallTheEarlierOf(HKLM64);
+  UninstallTheEarlierOf(HKCU);
+  // One that could not be uninstalled keeps its own.
+  if StartsAtLogin and (EarlierUninstaller(HKLM64) = '') and (EarlierUninstaller(HKCU) = '') then
+    RegWriteStringValue(HKCU, RunKey, 'Chrono Remote for Denon', ExpandConstant('"{app}\chrono-remote-for-denon.exe"'));
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   Installer: String;
@@ -156,6 +229,7 @@ var
 begin
   if CurStep <> ssPostInstall then
     exit;
+  TakeThePlaceOfTheEarlierProgram;
   if not TheRuntimeIsMissingOrOlder then
   begin
     Log('The C++ runtime on this machine is {#RuntimeVersion} or newer: nothing to install.');

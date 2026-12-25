@@ -16,6 +16,7 @@ qt_add_library(chrono_remote_for_denon_parts STATIC
     core/config.cpp core/config.h
     core/device_info.cpp core/device_info.h
     core/discovery.cpp core/discovery.h
+    core/earlier_program.cpp core/earlier_program.h
     core/install_kind.cpp core/install_kind.h
     core/model_picture.cpp core/model_picture.h
     core/protocol.cpp core/protocol.h

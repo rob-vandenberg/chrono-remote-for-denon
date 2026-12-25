@@ -6,9 +6,10 @@
 # Copyright (C) 2026 Rob Vandenberg <RobVandenberg64@gmail.com>
 #
 # --- Version ------------------------------------------------------------
-# package-check.sh 3.0.58
+# package-check.sh 3.0.60
 #
 # --- Version history ----------------------------------------------------
+# v3.0.60: The command of Denon Remote starts this program
 # v3.0.58: Initial release
 #
 # Runs in every test container of build.sh, as an ordinary person, after the package is installed (G-18.7).
@@ -31,3 +32,5 @@ GETCAP=$(command -v getcap || echo /usr/sbin/getcap)
 "$GETCAP" /opt/chrono-remote-for-denon/chrono-remote-for-denon | grep -q cap_net_raw \
     || { echo "/opt/chrono-remote-for-denon/chrono-remote-for-denon lacks the network right: the receiver may not be found after a restart." >&2; exit 1; }
 echo "package-check: the program has the network right CAP_NET_RAW."
+[[ "$(readlink -f /usr/bin/denon-remote)" == /opt/chrono-remote-for-denon/chrono-remote-for-denon ]] \
+    || { echo "The command denon-remote does not start this program: Denon Remote's Start at login would be lost." >&2; exit 1; }

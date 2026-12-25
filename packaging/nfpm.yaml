@@ -4,9 +4,10 @@
 # Copyright (C) 2026 Rob Vandenberg <RobVandenberg64@gmail.com>
 #
 # --- Version ------------------------------------------------------------
-# nfpm.yaml 3.0.58
+# nfpm.yaml 3.0.60
 #
 # --- Version history ----------------------------------------------------
+# v3.0.60: Installing it uninstalls Denon Remote, whose place it takes
 # v3.0.58: Initial release
 #
 # The .deb and the .rpm of Chrono Remote for Denon, made by build.sh from the program folder the builder image made. Paths are
@@ -31,12 +32,23 @@ license: AGPL-3.0-only
 scripts:
   postinstall: packaging/postinstall.sh
 
+# Denon Remote is the earlier program: installing this one uninstalls it. Its settings stay. In the .rpm "replaces"
+# becomes Obsoletes; the .deb needs both words for it.
+replaces:
+  - denon-remote
+conflicts:
+  - denon-remote
+
 contents:
   - src: build-release/chrono-remote-for-denon
     dst: /opt/chrono-remote-for-denon
     type: tree
   - src: /opt/chrono-remote-for-denon/chrono-remote-for-denon
     dst: /usr/bin/chrono-remote-for-denon
+    type: symlink
+  # The command of Denon Remote: its "Start at login" entry then starts this program, which takes the entry over.
+  - src: /opt/chrono-remote-for-denon/chrono-remote-for-denon
+    dst: /usr/bin/denon-remote
     type: symlink
   - src: packaging/chrono-remote-for-denon.desktop
     dst: /usr/share/applications/chrono-remote-for-denon.desktop

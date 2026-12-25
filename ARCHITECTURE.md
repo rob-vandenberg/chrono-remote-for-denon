@@ -11,7 +11,7 @@ C++20 and Qt 6. Everything but `main()` is a library (`src/CMakeLists.txt`), so 
    2. `state`: what the receiver last said (`state_messages.cpp`) and the commands (`state_commands.cpp`). A sound mode
       is reached by its direct command, else by steps; after every step the receiver's list says where it is.
    3. `config`: `config.json`; unknown keys are kept; at the first start it reads Denon Remote's settings.
-      `autostart`, `running_copy` (one copy at a time), `command_line`, `model_picture`.
+      `autostart`, `running_copy` (one copy at a time), `earlier_program` (takes the place of Denon Remote), `command_line`, `model_picture`.
    4. `releases` chooses the update, `updater` checks, downloads (`updater_download.cpp`) and installs
       (`updater_install.cpp`), `install_kind` tells how this copy was installed.
 2. `src/ui/`:
@@ -45,4 +45,6 @@ plain shapes only. A knob's conical gradient is 240 thin slices, because SVG has
 ## The packages
 
 `packaging/nfpm.yaml` makes the `.deb` and `.rpm` from the program folder built in `packaging/builder/`;
-`packaging/chrono-remote-for-denon.iss` makes the Windows setup. `packaging/extend/` holds the checks.
+`packaging/chrono-remote-for-denon.iss` makes the Windows setup. Both
+uninstall Denon Remote: the packages by naming it as replaced, the setup by running its uninstaller.
+`packaging/extend/` holds the checks.

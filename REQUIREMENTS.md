@@ -83,8 +83,12 @@ What the program must do. It continues an earlier program of the same maker, Den
    `%APPDATA%\chrono-remote-for-denon`). At the first start,
    when there are none yet, the receiver's address, the size, the theme and the window's place come from Denon Remote's
    settings where they exist; those are only read.
-7. The program stands beside Denon Remote: it has its own name, folder, settings, start at login and updates, and changes
-   or removes nothing of the other.
+7. The program takes the place of Denon Remote. Installing it (the `.deb`, the `.rpm` or the Windows setup) uninstalls
+   Denon Remote, the Python and the C++ version, where its own package or setup installed it; the Windows setup closes it first, and on Linux the program ends a copy
+   that still runs at its own start. Denon Remote's settings file stays. Its "Start at login" is taken over: when it was
+   on, it is on for this program, and the old entry is deleted. On Linux the command
+   `denon-remote` starts this program, so the old entry works until then. When Windows cannot uninstall Denon Remote
+   (the administrator question was refused), the setup says so, and Denon Remote keeps its own Start at login.
 
 ## 6. Platforms and installation
 

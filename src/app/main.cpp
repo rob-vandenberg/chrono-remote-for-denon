@@ -4,6 +4,7 @@
 
 #include "core/app_info.h"
 #include "core/command_line.h"
+#include "core/earlier_program.h"
 #include "core/install_kind.h"
 #include "core/running_copy.h"
 #include "ui/application.h"
@@ -15,9 +16,10 @@
 #include <cstdio>
 
 // --- Version ------------------------------------------------------------
-// main.cpp 3.0.58
+// main.cpp 3.0.60
 
 // --- Version history ----------------------------------------------------
+// v3.0.60: Takes the place of Denon Remote: ends a running copy and takes over "Start at login"
 // v3.0.58: Initial release
 
 using namespace Qt::StringLiterals;
@@ -52,6 +54,8 @@ int main(int argc, char *argv[])
         return 0;
     }
 
+    earlier_program::close();
+    earlier_program::takeOverStartAtLogin();
     Application program(Config::load(), options.host, options.port, options.show, installKind());
     running_copy::listen(&program, running_copy::serverName(), [&program] { program.window.bringForward(); });
     return QApplication::exec();

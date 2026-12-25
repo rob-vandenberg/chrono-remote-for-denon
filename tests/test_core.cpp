@@ -7,6 +7,7 @@
 #include "core/autostart.h"
 #include "core/command_line.h"
 #include "core/config.h"
+#include "core/earlier_program.h"
 #include "core/device_info.h"
 #include "core/install_kind.h"
 #include "core/model_picture.h"
@@ -21,14 +22,16 @@
 
 #include <QJsonObject>
 #include <QLocalServer>
+#include <QProcess>
 #include <QSettings>
 #include <QSignalSpy>
 #include <QStandardPaths>
 
 // --- Version ------------------------------------------------------------
-// test_core.cpp 3.0.58
+// test_core.cpp 3.0.60
 
 // --- Version history ----------------------------------------------------
+// v3.0.60: Takes the place of Denon Remote
 // v3.0.58: Initial release
 
 // The parts that need no receiver and no window.
@@ -84,6 +87,7 @@ private slots:
     void qtGetsNoGrab();
     void settings();
     void startAtLogin();
+    void earlierProgram();
     void kwinRule();
     void secondStart();
     void taskbarTheme();
@@ -282,14 +286,35 @@ void TestCore::startAtLogin()
     QVERIFY(readFile(autostart::entryPath()).contains("Exec="));
     QCOMPARE(autostart::set(false), QString());
     QVERIFY(!autostart::isEnabled());
-    // The entry of Denon Remote is another program's: it does not count and stays.
-    const QString other = app::configHome() + u"/autostart/denon-remote.desktop"_s;
-    writeFile(other, "[Desktop Entry]\n");
-    QVERIFY(!autostart::isEnabled());
-    QCOMPARE(autostart::set(false), QString());
-    QVERIFY(QFile::remove(other));
 }
 #endif
+
+// Denon Remote is uninstalled: its "Start at login" goes over, once.
+void TestCore::earlierProgram()
+{
+    if (!app::onLinux)
+        QSKIP("On Windows the setup does this");
+    const QString entry = app::configHome() + u"/autostart/denon-remote.desktop"_s;
+    writeFile(entry, "[Desktop Entry]\n");
+    earlier_program::takeOverStartAtLogin(QCoreApplication::applicationFilePath());  // still installed: left alone
+    QVERIFY(QFile::exists(entry) && !autostart::isEnabled());
+    earlier_program::takeOverStartAtLogin(u"/nowhere"_s);
+    QVERIFY(!QFile::exists(entry) && autostart::isEnabled());
+    QCOMPARE(autostart::set(false), QString());
+    earlier_program::takeOverStartAtLogin(u"/nowhere"_s);
+    QVERIFY(!autostart::isEnabled());  // switched off afterwards, it stays off
+    // A copy that still runs is ended; under a name of its own, so never the real one.
+    const QTemporaryDir folder;
+    const QString name = u"earlier-%1"_s.arg(QCoreApplication::applicationPid());
+    QVERIFY(QFile::copy(QStandardPaths::findExecutable(u"sh"_s), folder.filePath(name)));
+    QVERIFY(!earlier_program::close(name));
+    QProcess copy;
+    copy.start(folder.filePath(name), {u"-c"_s, u"read line"_s});  // waits for a line that never comes
+    QVERIFY(copy.waitForStarted());
+    QVERIFY(earlier_program::close(name));
+    QVERIFY(copy.waitForFinished(1000));
+    QVERIFY(!earlier_program::close(name));
+}
 
 void TestCore::kwinRule()
 {

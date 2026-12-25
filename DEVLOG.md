@@ -10,3 +10,11 @@ address, the size, the theme and the window's place from Denon Remote, and only 
 
 The photos of the receivers are replaced by 13 own drawings (SVG), made by `tools/draw_receivers.py`. A receiver without a
 drawing shows only its name; the brand logo is gone. The About box and the README say "Not affiliated with Denon".
+
+## 2026-12-25, 3.0.60: takes the place of Denon Remote
+
+Installing the program uninstalls Denon Remote: the `.deb` and `.rpm` name it as replaced, and the Windows setup closes it
+and runs its uninstaller. At its start on Linux the program ends a copy of Denon Remote that still runs, and takes over its
+Start at login; on Windows the setup does that. A program with a right of its own hides its path from other programs, so
+the running copy is found by its name and user in `/proc/<number>/status`. The packages
+keep the command `denon-remote` for this program, so the old login entry works before the first start. There is no 3.0.59.
