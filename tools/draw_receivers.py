@@ -9,9 +9,10 @@ os.environ["QT_QPA_PLATFORM"] = "offscreen"
 from PySide6.QtGui import QFont, QFontDatabase, QGuiApplication, QPainterPath
 
 # --- Version ------------------------------------------------------------
-__version__ = "draw_receivers.py 3.0.58"
+__version__ = "draw_receivers.py 3.0.61"
 
 # --- Version history ----------------------------------------------------
+# v3.0.61: Five more receivers: AVC-X4700H, AVC-X3800H, AVR-X1700H, AVC-S660H and DRA-800H
 # v3.0.58: Initial release
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -103,7 +104,9 @@ LIGHT = {  # angle (0 right, 90 down) and grey; two stops on one place make a sh
     "soft": [(0, 176), (20, 100), (42, 52), (43, 104), (70, 148), (96, 164), (128, 116), (136, 58), (156, 92), (180, 178), (200, 104),
              (222, 48), (223, 76), (252, 92), (276, 140), (300, 82), (322, 44), (323, 60), (344, 112)],
     "flat": [(352, 214), (366, 116), (394, 54), (395, 120), (424, 158), (478, 160), (504, 122), (505, 48), (520, 100), (532, 216),
-             (548, 118), (567, 52), (568, 118), (596, 164), (660, 164), (682, 126), (683, 46), (698, 96)]}
+             (548, 118), (567, 52), (568, 118), (596, 164), (660, 164), (682, 126), (683, 46), (698, 96)],
+    "fan": [(322, 46), (323, 104), (346, 84), (388, 66), (406, 48), (408, 130), (450, 176), (484, 134), (486, 44), (508, 66), (540, 108),
+            (572, 52), (574, 120), (626, 152), (678, 118)]}
 
 TUNER = [(.5, "-"), (1, "TUNER\nPRESET CH"), (1.5, "+")]
 ZONES = [(2.5, "ZONE2\nON/OFF"), (3.5, "ZONE2\nSOURCE"), (4.5, "DIMMER"), (5.5, "STATUS")]
@@ -155,6 +158,24 @@ MODELS = {
     inner=(101, ZONE_FIRST + [(4.5, "-"), (5, "TUNE"), (5.5, "+"), (6.5, "BAND"), (7.5, "MODE"), (8.5, "DIMMER"), (9.5, "STATUS")]),
     small=(125.6, 131.4, 143.8), door=206, left=(77.5, 79, 36.5, 30, "s2", 0, 1), right=(564, 79.5, 48, 40, "v1", 4, .95), source=136,
     led=(158, "#b9f048"), power=(166, 185.5), sockets=185.5, feet=(32, 117, 524, 609, 240, "beam"), base=201, tag=REC),
+ "AVC-X4700H": dict(h=240, body=(2, 637.5, 2, 216.5), panel=(146.5, 493.5, 35), glass=112, bar=(112.6, 117.2, "silver"), two=True,
+    door=208.5, left=(78.3, 80.3, 37, 30, "fan", 0, 1.05, -2, 2.7), right=(561.8, 80.5, 47.5, 40, "fan", 0, 1.02, 1.5, 3.6), source=138.8,
+    led=(157.7, "#d8f56a"), power=(167.7, 185.7), feet=(33.7, 118.3, 521.5, 606, 237.3, "beam"), base=203.3, tag=AMP, tone=.86),
+ "AVC-X3800H": dict(h=243.5, body=(2, 638, 2.5, 215.7), panel=(147.5, 492.5, 34), glass=106.5, keys=(107.2, 116.2, "dark"), bar=(118, 122.8, "silver"),
+    labels=(130, PURE + ZONES), door=205.3, left=(77.7, 79.3, 37, 30, "s2", 0, 1), right=(563, 80, 47.5, 40, "v2", 0, 1), source=135.6,
+    led=(157.3, "#d8f56a"), power=(165.3, 185), sockets=185, feet=(34.7, 119, 521.3, 605.5, 241.5, "band"), base=201.3, tag=AMP),
+ "AVR-X1700H": dict(h=220.5, body=(2.5, 636.5, 2, 200.2), panel=(147.5, 492, 29), glass=97, keys=(97.6, 106.4, "dark"), bar=(108, 112.8, "silver"),
+    labels=(119, TUNER + ZONES), door=190, left=(77, 75.2, 36.5, 30, "s2", -4, 1), right=(562.5, 74.8, 47.5, 39.8, "v2", -4, 1), source=131.5,
+    led=(141.7, "#d8f56a"), power=(151.2, 169.7), sockets=169.7, feet=(31.3, 114.8, 525, 608.3, 218.6, "beam"), base=189.3, tag=REC),
+ "AVC-S660H": dict(h=220.5, body=(2, 638, 2, 199.7), panel=(147.5, 492.5, 28.3), glass=95.8, keys=(96.4, 105.4, "dark"), bar=(107.5, 111.8, "silver"),
+    inner=(90.7, [(.5, "INTERNET\nRADIO"), (1.5, "CURSOR\nDOWN"), (2.5, "CURSOR\nUP"), (3.5, "ENTER"), (4.5, "LEFT"), (5.5, "RIGHT"), (6.5, "BACK"),
+    (7.5, "SETUP"), (8.5, "DIMMER"), (9.5, "STATUS")]), small=(115.7, 121.8, 134.7), door=189.7, left=(77.5, 73.3, 37, 30, "s2", -3, 1),
+    right=(562.5, 73.4, 47.7, 39.5, "v2", -3, 1), source=131.4, led=(141.5, "#d8f56a"), power=(151, 169.3), sockets=169.3,
+    feet=(31.3, 114.5, 525, 608, 218.5, "beam"), base=187, tag=AMP),
+ "DRA-800H": dict(h=219, body=(2, 638, 2, 200.2), panel=(147.5, 492.5, 29), glass=97.8, keys=(98.3, 107.3, "dark"), bar=(108.7, 113.3, "silver"),
+    labels=(120.4, ZONE_FIRST + [(4.5, "SPEAKERS"), (5.5, "STATUS")]), door=191, left=(78.3, 74.3, 37, 30, "fan", 0, .95, -2.2, 3.3),
+    right=(561.7, 74, 47.5, 39.8, "fan", 0, .95, 3.4, 4.3), source=132.3, volume="VOLUME", led=(142.3, "#4be622"), power=(152, 170.5), sockets=170.5,
+    tones=True, music=True, feet=(33, 116.7, 521.7, 605.5, 217, "beam"), base=189, tag=STEREO, tone=.68),
  "DRA-900H": dict(h=225, body=(1.5, 638, 3, 201), panel=(147.5, 491.5, 30), glass=98, keys=(99, 108, "dark"), bar=(109.5, 114, "silver"),
     labels=(120.4, ZONE_FIRST + [(4.5, "SPEAKERS"), (5.5, "STATUS")]), door=191, left=(77, 75.5, 36.5, 30.5, "soft", 4, 1), right=(564, 75, 47, 40, "soft", -14, 1),
     source=133, volume="VOLUME", led=(143, "#9fe83a"), power=(153, 171), sockets=171, tones=True, music=True, feet=(28.5, 114.5, 523, 609, 221, "beam"),

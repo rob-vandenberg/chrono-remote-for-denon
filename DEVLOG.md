@@ -18,3 +18,8 @@ and runs its uninstaller. At its start on Linux the program ends a copy of Denon
 Start at login; on Windows the setup does that. A program with a right of its own hides its path from other programs, so
 the running copy is found by its name and user in `/proc/<number>/status`. The packages
 keep the command `denon-remote` for this program, so the old login entry works before the first start. There is no 3.0.59.
+
+## 2026-12-25, 3.0.61: five more receivers
+
+`tools/draw_receivers.py` also draws the AVC-X3800H, AVC-X4700H, AVC-S660H, AVR-X1700H and DRA-800H, so there are 18
+drawings. They show only the front: no antennas and no top of the housing. The other 13 drawings did not change.

@@ -6,9 +6,10 @@
 # Copyright (C) 2026 Rob Vandenberg <RobVandenberg64@gmail.com>
 #
 # --- Version ------------------------------------------------------------
-# package-check.sh 3.0.60
+# package-check.sh 3.0.61
 #
 # --- Version history ----------------------------------------------------
+# v3.0.61: Five more receiver drawings
 # v3.0.60: The command of Denon Remote starts this program
 # v3.0.58: Initial release
 #
@@ -22,8 +23,10 @@ for font in NotoSans-Regular.ttf NotoSans-Bold.ttf OFL.txt; do
     [[ -s "/opt/chrono-remote-for-denon/fonts/$font" ]] || { echo "/opt/chrono-remote-for-denon/fonts/$font is missing." >&2; exit 1; }
 done
 echo "package-check: the Noto Sans fonts are in the program folder."
-DRAWING=/opt/chrono-remote-for-denon/art/models/AVC-X3900H.svg
-[[ -s "$DRAWING" ]] || { echo "$DRAWING is missing: the window would show no receiver." >&2; exit 1; }
+for model in AVC-X3900H AVC-X3800H AVC-X4700H AVC-S660H AVR-X1700H DRA-800H; do
+    DRAWING=/opt/chrono-remote-for-denon/art/models/$model.svg
+    [[ -s "$DRAWING" ]] || { echo "$DRAWING is missing: the window would show no receiver." >&2; exit 1; }
+done
 echo "package-check: the drawings of the receivers are in the program folder."
 THEME=/opt/chrono-remote-for-denon/plugins/platformthemes/libqgtk3.so
 [[ -s "$THEME" ]] || { echo "$THEME is missing: the window would not follow a dark GTK desktop." >&2; exit 1; }

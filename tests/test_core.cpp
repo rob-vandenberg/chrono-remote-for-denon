@@ -28,9 +28,10 @@
 #include <QStandardPaths>
 
 // --- Version ------------------------------------------------------------
-// test_core.cpp 3.0.60
+// test_core.cpp 3.0.61
 
 // --- Version history ----------------------------------------------------
+// v3.0.61: Five more receivers have a drawing
 // v3.0.60: Takes the place of Denon Remote
 // v3.0.58: Initial release
 
@@ -149,6 +150,9 @@ void TestCore::drawingByModelNumber()
     writeFile(drawings.filePath(u"AVR-X3900H.svg"_s));
     QCOMPARE(found(u"AVR-X3900H"_s), u"AVR-X3900H"_s);
     QCOMPARE(found(u"AVC-X3900H"_s), u"AVC-X3900H"_s);
+    // The program's own drawings.
+    for (const QString &model : {u"AVC-X3800H"_s, u"AVC-X4700H"_s, u"AVC-S660H"_s, u"AVR-X1700H"_s, u"DRA-800H"_s})
+        QCOMPARE(QFileInfo(modelPicture(model, app::modelsFolder())).completeBaseName(), model);
 }
 
 void TestCore::choiceOfTheRelease()
