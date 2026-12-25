@@ -22,9 +22,10 @@
 #include <QToolButton>
 
 // --- Version ------------------------------------------------------------
-// test_dialogs.cpp 3.0.58
+// test_dialogs.cpp 3.0.62
 
 // --- Version history ----------------------------------------------------
+// v3.0.62: Every part of the address dialog and the update window has our style
 // v3.0.58: Initial release
 
 // The About box, the address dialog, their colours in both themes, and the end of the program.
@@ -52,6 +53,18 @@ QStringList wrongColours(const QWidget *window, const QColor &text, const QColor
         for (const QPalette::ColorRole role : {QPalette::WindowText, QPalette::Text, QPalette::ButtonText})
             right = right && part->palette().color(QPalette::Active, role) == text;
         if (!right)
+            wrong.append(QLatin1StringView(part->metaObject()->className()));
+    }
+    return wrong;
+}
+
+// The parts of a window without the window's own style, by class name. A part that was made after the look was applied
+// keeps the desktop's style, and on Windows that style paints its own light buttons, whatever our colours are.
+QStringList partsInAnotherStyle(const QWidget &window)
+{
+    QStringList wrong;
+    for (const QWidget *part : window.findChildren<QWidget *>()) {
+        if (part->style() != window.style())
             wrong.append(QLatin1StringView(part->metaObject()->className()));
     }
     return wrong;
@@ -178,11 +191,13 @@ void TestDialogs::coloursNeverFollowQt()
         const QColor background = ours.color(QPalette::Window);
         const UpdateWindow update(program->updater);
         QCOMPARE(wrongColours(&update, text, background, true), QStringList());
+        QCOMPARE(partsInAnotherStyle(update), QStringList());
         const std::unique_ptr<QInputDialog> dialog = program->addressDialog();
         dialog->show();
         QCOMPARE(wrongColours(dialog.get(), text, background, true), QStringList());
         QVERIFY(!dialog->parent() && !dialog->windowIcon().isNull());
         QCOMPARE(dialog->style()->name().toLower(), u"fusion"_s);
+        QCOMPARE(partsInAnotherStyle(*dialog), QStringList());
         const QList<QPushButton *> buttons = dialog->findChildren<QPushButton *>();
         for (const QPushButton *button : buttons)
             QVERIFY(button->icon().isNull());  // no icons of the desktop

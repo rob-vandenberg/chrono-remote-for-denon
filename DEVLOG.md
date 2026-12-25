@@ -23,3 +23,9 @@ keep the command `denon-remote` for this program, so the old login entry works b
 
 `tools/draw_receivers.py` also draws the AVC-X3800H, AVC-X4700H, AVC-S660H, AVR-X1700H and DRA-800H, so there are 18
 drawings. They show only the front: no antennas and no top of the housing. The other 13 drawings did not change.
+
+## 2026-12-25, 3.0.62: the address dialog on Windows
+
+In the dark theme, OK and Cancel of the address dialog were light text on Windows' own light buttons. `QInputDialog` makes
+its buttons late, after our look was applied, so they kept the desktop's style. The program now makes them first. The test
+checks the style of every part of the address dialog and the update window, not only the colours.

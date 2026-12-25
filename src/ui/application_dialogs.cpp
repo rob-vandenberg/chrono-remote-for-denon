@@ -16,9 +16,10 @@
 #include <QScreen>
 
 // --- Version ------------------------------------------------------------
-// application_dialogs.cpp 3.0.58
+// application_dialogs.cpp 3.0.62
 
 // --- Version history ----------------------------------------------------
+// v3.0.62: OK and Cancel of the address dialog have our look on Windows too
 // v3.0.58: Initial release
 
 // The About box, the update window and the question for the receiver's address.
@@ -110,6 +111,7 @@ std::unique_ptr<QInputDialog> Application::addressDialog()
     dialog->setLabelText(u"Receiver IP address or hostname:"_s);
     dialog->setTextValue(receiver.host());
     dialog->setWindowModality(Qt::ApplicationModal);
+    dialog->setOkButtonText(u"OK"_s);  // makes the buttons now: Qt makes them later, and they would miss our look
     dialog_look::apply(dialog.get());
     centre(dialog.get());
     return dialog;

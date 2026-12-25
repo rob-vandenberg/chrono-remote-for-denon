@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Rob Vandenberg <RobVandenberg64@gmail.com>
 
 cmake_minimum_required(VERSION 3.21)
-project(chrono-remote-for-denon VERSION 3.0.61 LANGUAGES CXX)
+project(chrono-remote-for-denon VERSION 3.0.62 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
 # CMakeLists.txt 3.0.58
